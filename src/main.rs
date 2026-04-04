@@ -7,25 +7,9 @@ mod materialized {
         pub number: String,
 
         #[serde(flatten)]
-        pub data: ProvisionData<T>,
+        pub body: T,
 
-        pub enactmend_date: u64,
-        pub enactment_source: String,
-        pub effective_from: u64,
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    #[serde(tag = "status", rename_all = "snake_case")]
-    pub enum ProvisionData<T> {
-        Repealed {
-            effective_until: u64,
-            repeal_date: u64,
-            repeal_source: String,
-            content: T,
-        },
-
-        #[serde(untagged)]
-        Enacted(T),
+        // TODO: Each provision has a source and a date where it is in force
     }
 
     /// The introductory sentence and the items in the list form a coherent sentence
@@ -188,122 +172,77 @@ fn main() {
         content: ActContent::Books(vec![Provision {
             id: "shrt/bk_1".to_string(),
             number: "1".to_string(),
-            effective_from: 0,
-            enactmend_date: 0,
-            enactment_source: "".to_string(),
-            data: ProvisionData::Enacted(Book {
+            body: Book {
                 heading: "".to_string(),
                 content: BookContent::Articles(vec![
                     Provision {
                         id: "shrt/bk_1/art_1".to_string(),
                         number: "1".to_string(),
-                        effective_from: 0,
-                        enactmend_date: 0,
-                        enactment_source: "".to_string(),
-                        data: ProvisionData::Enacted(Article {
+                        body: Article {
                             heading: "Scope".to_string(),
                             content: ArticleContent::Sentences(vec![
                                 "This is the content".to_string(),
                             ]),
-                        }),
+                        },
                     },
                     Provision {
                         id: "shrt/bk_1/art_2".to_string(),
                         number: "2".to_string(),
-                        effective_from: 0,
-                        enactmend_date: 0,
-                        enactment_source: "".to_string(),
-                        data: ProvisionData::Enacted(Article {
+                        body: Article {
                             heading: "Scope".to_string(),
                             content: ArticleContent::Enumeration(Enumeration {
                                 introduction: "Introduction to my list:".to_string(),
                                 items: vec![Provision {
                                     id: "shrt/bk_1/art_2/let_a".to_string(),
                                     number: "a".to_string(),
-                                    effective_from: 0,
-                                    enactmend_date: 0,
-                                    enactment_source: "".to_string(),
-                                    data: ProvisionData::Enacted(Letter {
+                                    body: Letter {
                                         content: LetterContent::Text("my text".to_string()),
-                                    }),
+                                    },
                                 }],
                             }),
-                        }),
+                        },
                     },
                     Provision {
                         id: "shrt/bk_1/art_3".to_string(),
                         number: "3".to_string(),
-                        effective_from: 0,
-                        enactmend_date: 0,
-                        enactment_source: "".to_string(),
-                        data: ProvisionData::Enacted(Article {
+                        body: Article {
                             heading: "Scope".to_string(),
                             content: ArticleContent::Paragraphs(vec![Provision {
                                 id: "shrt/bk_1/art_3/par_1".to_string(),
                                 number: "1".to_string(),
-                                effective_from: 0,
-                                enactmend_date: 0,
-                                enactment_source: "".to_string(),
-                                data: ProvisionData::Enacted(Paragraph {
+                                body: Paragraph {
                                     content: ParagraphContent::Sentences(vec![
                                         "My sentence".to_string(),
                                     ]),
-                                }),
+                                },
                             }]),
-                        }),
-                    },
-                    Provision {
-                        id: "shrt/bk_1/art_4".to_string(),
-                        number: "1".to_string(),
-                        effective_from: 0,
-                        enactmend_date: 0,
-                        enactment_source: "".to_string(),
-                        data: ProvisionData::Repealed {
-                            effective_until: 0,
-                            repeal_date: 0,
-                            repeal_source: "".to_string(),
-                            content: Article {
-                                heading: "Scope".to_string(),
-                                content: ArticleContent::Sentences(vec![
-                                    "This is the content".to_string(),
-                                ]),
-                            },
                         },
                     },
                     Provision {
-                        id: "shrt/bk_1/art_5".to_string(),
+                        id: "shrt/bk_1/art_4".to_string(),
                         number: "4".to_string(),
-                        effective_from: 0,
-                        enactmend_date: 0,
-                        enactment_source: "".to_string(),
-                        data: ProvisionData::Enacted(Article {
+                        body: Article {
                             heading: "Scope".to_string(),
                             content: ArticleContent::Paragraphs(vec![Provision {
-                                id: "shrt/bk_1/art_5/par_1".to_string(),
+                                id: "shrt/bk_1/art_4/par_1".to_string(),
                                 number: "1".to_string(),
-                                effective_from: 0,
-                                enactmend_date: 0,
-                                enactment_source: "".to_string(),
-                                data: ProvisionData::Enacted(Paragraph {
+                                body: Paragraph {
                                     content: ParagraphContent::Enumeration(Enumeration {
                                         introduction: "Introduction to my list:".to_string(),
                                         items: vec![Provision {
-                                            id: "shrt/bk_1/art_5/par_1/let_a".to_string(),
+                                            id: "shrt/bk_1/art_4/par_1/let_a".to_string(),
                                             number: "a".to_string(),
-                                            effective_from: 0,
-                                            enactmend_date: 0,
-                                            enactment_source: "".to_string(),
-                                            data: ProvisionData::Enacted(Letter {
+                                            body: Letter {
                                                 content: LetterContent::Text("my text".to_string()),
-                                            }),
+                                            },
                                         }],
                                     }),
-                                }),
+                                },
                             }]),
-                        }),
+                        },
                     },
                 ]),
-            }),
+            },
         }]),
     };
 
