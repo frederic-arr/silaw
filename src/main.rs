@@ -8,7 +8,6 @@ mod materialized {
 
         #[serde(flatten)]
         pub body: T,
-
         // TODO: Each provision has a source and a date where it is in force
     }
 
@@ -27,47 +26,7 @@ mod materialized {
         pub short_title: String,
 
         #[serde(flatten)]
-        pub content: ActContent,
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    pub struct Book {
-        pub heading: String,
-
-        #[serde(flatten)]
-        pub content: BookContent,
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    pub struct Part {
-        pub heading: String,
-
-        #[serde(flatten)]
-        pub content: PartContent,
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    pub struct Title {
-        pub heading: String,
-
-        #[serde(flatten)]
-        pub content: TitleContent,
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    pub struct Chapter {
-        pub heading: String,
-
-        #[serde(flatten)]
-        pub content: ChapterContent,
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    pub struct Section {
-        pub heading: String,
-
-        #[serde(flatten)]
-        pub articles: SectionContent,
+        pub content: Vec<Provision<Article>>,
     }
 
     #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -75,91 +34,7 @@ mod materialized {
         pub heading: String,
 
         #[serde(flatten)]
-        pub content: ArticleContent,
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    pub struct Paragraph {
-        #[serde(flatten)]
-        pub content: ParagraphContent,
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    pub struct Letter {
-        #[serde(flatten)]
-        pub content: LetterContent,
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    #[serde(rename_all = "snake_case")]
-    pub enum ActContent {
-        Books(Vec<Provision<Book>>),
-        Parts(Vec<Provision<Part>>),
-        Title(Vec<Provision<Title>>),
-        Chapters(Vec<Provision<Chapter>>),
-        Sections(Vec<Provision<Section>>),
-        Articles(Vec<Provision<Article>>),
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    #[serde(rename_all = "snake_case")]
-    pub enum BookContent {
-        Parts(Vec<Provision<Part>>),
-        Title(Vec<Provision<Title>>),
-        Chapters(Vec<Provision<Chapter>>),
-        Sections(Vec<Provision<Section>>),
-        Articles(Vec<Provision<Article>>),
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    #[serde(rename_all = "snake_case")]
-    pub enum PartContent {
-        Title(Vec<Provision<Title>>),
-        Chapters(Vec<Provision<Chapter>>),
-        Sections(Vec<Provision<Section>>),
-        Articles(Vec<Provision<Article>>),
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    #[serde(rename_all = "snake_case")]
-    pub enum TitleContent {
-        Chapters(Vec<Provision<Chapter>>),
-        Sections(Vec<Provision<Section>>),
-        Articles(Vec<Provision<Article>>),
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    #[serde(rename_all = "snake_case")]
-    pub enum ChapterContent {
-        Sections(Vec<Provision<Section>>),
-        Articles(Vec<Provision<Article>>),
-    }
-
-    type SectionContent = Vec<Provision<Article>>;
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    #[serde(rename_all = "snake_case")]
-    pub enum ArticleContent {
-        Sentences(Vec<String>),
-        Paragraphs(Vec<Provision<Paragraph>>),
-
-        #[serde(untagged)]
-        Enumeration(Enumeration<Provision<Letter>>),
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    #[serde(rename_all = "snake_case")]
-    pub enum ParagraphContent {
-        Sentences(Vec<String>),
-
-        #[serde(untagged)]
-        Enumeration(Enumeration<Provision<Letter>>),
-    }
-
-    #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-    #[serde(rename_all = "snake_case")]
-    pub enum LetterContent {
-        Text(String),
+        pub content: String,
     }
 }
 
@@ -169,81 +44,24 @@ fn main() {
     let act = Act {
         title: "My act with a very long title".to_string(),
         short_title: "The Act".to_string(),
-        content: ActContent::Books(vec![Provision {
-            id: "shrt/bk_1".to_string(),
-            number: "1".to_string(),
-            body: Book {
-                heading: "".to_string(),
-                content: BookContent::Articles(vec![
-                    Provision {
-                        id: "shrt/bk_1/art_1".to_string(),
-                        number: "1".to_string(),
-                        body: Article {
-                            heading: "Scope".to_string(),
-                            content: ArticleContent::Sentences(vec![
-                                "This is the content".to_string(),
-                            ]),
-                        },
-                    },
-                    Provision {
-                        id: "shrt/bk_1/art_2".to_string(),
-                        number: "2".to_string(),
-                        body: Article {
-                            heading: "Scope".to_string(),
-                            content: ArticleContent::Enumeration(Enumeration {
-                                introduction: "Introduction to my list:".to_string(),
-                                items: vec![Provision {
-                                    id: "shrt/bk_1/art_2/let_a".to_string(),
-                                    number: "a".to_string(),
-                                    body: Letter {
-                                        content: LetterContent::Text("my text".to_string()),
-                                    },
-                                }],
-                            }),
-                        },
-                    },
-                    Provision {
-                        id: "shrt/bk_1/art_3".to_string(),
-                        number: "3".to_string(),
-                        body: Article {
-                            heading: "Scope".to_string(),
-                            content: ArticleContent::Paragraphs(vec![Provision {
-                                id: "shrt/bk_1/art_3/par_1".to_string(),
-                                number: "1".to_string(),
-                                body: Paragraph {
-                                    content: ParagraphContent::Sentences(vec![
-                                        "My sentence".to_string(),
-                                    ]),
-                                },
-                            }]),
-                        },
-                    },
-                    Provision {
-                        id: "shrt/bk_1/art_4".to_string(),
-                        number: "4".to_string(),
-                        body: Article {
-                            heading: "Scope".to_string(),
-                            content: ArticleContent::Paragraphs(vec![Provision {
-                                id: "shrt/bk_1/art_4/par_1".to_string(),
-                                number: "1".to_string(),
-                                body: Paragraph {
-                                    content: ParagraphContent::Enumeration(Enumeration {
-                                        introduction: "Introduction to my list:".to_string(),
-                                        items: vec![Provision {
-                                            id: "shrt/bk_1/art_4/par_1/let_a".to_string(),
-                                            number: "a".to_string(),
-                                            body: Letter {
-                                                content: LetterContent::Text("my text".to_string()),
-                                            },
-                                        }],
-                                    }),
-                                },
-                            }]),
-                        },
-                    },
-                ]),
+        content: vec![
+            Provision {
+                id: "shrt/art_1".to_string(),
+                number: "1".to_string(),
+                body: Article {
+                    heading: "Scope".to_string(),
+                    content: "This is the content".to_string(),
+                },
             },
-        }]),
+            Provision {
+                id: "shrt/art_2".to_string(),
+                number: "2".to_string(),
+                body: Article {
+                    heading: "Scope".to_string(),
+                    content: "This is the content".to_string(),
+                },
+            },
+        ],
     };
 
     let ser = serde_yaml::to_string(&act).unwrap();
